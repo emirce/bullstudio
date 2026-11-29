@@ -62,7 +62,7 @@ export async function createQueueProvider(
     let prefixes = config.prefixes;
 
     if (prefixes?.includes("*")) {
-      const found = await discoverPrefixes(redis);
+      const found = await discoverPrefixes(redis, config.scanCount);
       if (found.length > 0) {
         prefixes = found;
         console.log(
@@ -76,7 +76,11 @@ export async function createQueueProvider(
     finalConfig = { ...config, prefixes, cluster };
 
     const detectionPrefix = prefixes?.[0] ?? config.prefix ?? "bull";
-    const detection = await detectProvider(redis, detectionPrefix);
+    const detection = await detectProvider(
+      redis,
+      detectionPrefix,
+      config.scanCount,
+    );
 
     console.log(
       `[ProviderFactory] Detected provider: ` +

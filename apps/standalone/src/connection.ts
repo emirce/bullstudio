@@ -1,5 +1,6 @@
 import { FlowProducer } from "bullmq";
 import { getPrefixes } from "./prefixes";
+import { getScanCount } from "./scan-count";
 import {
   createQueueProvider,
   type QueueService,
@@ -38,6 +39,7 @@ export const getQueueProvider = async (): Promise<QueueService> => {
         const cfg: QueueServiceConfig = {
           redisUrl,
           prefixes: getPrefixes(),
+          scanCount: getScanCount(),
         };
         const p = await createQueueProvider(cfg);
         await p.connect();

@@ -14,16 +14,18 @@ export interface ProviderDetectionResult {
  * Bull uses: bull:queueName:id (direct job ID counter)
  *
  * On a cluster every master node is sampled, since each node only holds the
- * keys for its own slots.
+ * keys for its own slots. `scanCount` is the keys per SCAN call; `undefined`
+ * uses the scan default.
  */
 export async function detectProvider(
   redis: RedisConnection,
   prefix: string = "bull",
+  scanCount?: number,
 ): Promise<ProviderDetectionResult> {
   try {
     // Check for BullMQ meta keys (bull:*:meta)
     const metaPattern = `${prefix}:*:meta`;
-    if (await anyKeyMatches(redis, metaPattern)) {
+    if (await anyKeyMatches(redis, metaPattern, scanCount)) {
       return {
         type: "bullmq",
         confidence: "high",
@@ -33,7 +35,7 @@ export async function detectProvider(
 
     // Check for Bull id keys (bull:*:id)
     const idPattern = `${prefix}:*:id`;
-    if (await anyKeyMatches(redis, idPattern)) {
+    if (await anyKeyMatches(redis, idPattern, scanCount)) {
       return {
         type: "bull",
         confidence: "high",
@@ -66,6 +68,7 @@ export async function detectProvider(
 async function anyKeyMatches(
   redis: RedisConnection,
   pattern: string,
+  scanCount: number | undefined,
 ): Promise<boolean> {
   let found = false;
   await scanMatching(
@@ -74,7 +77,7 @@ async function anyKeyMatches(
     () => {
       found = true;
     },
-    { stopAfterFirstMatch: true },
+    { stopAfterFirstMatch: true, count: scanCount },
   );
   return found;
 }

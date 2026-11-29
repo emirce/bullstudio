@@ -7,10 +7,12 @@ import { type RedisConnection, scanMatching } from "../utils";
  *   - Bull:   `<prefix>:<queue>:id`
  *
  * @param redis - Redis client to scan (fans out across cluster masters).
+ * @param scanCount - Keys per SCAN call; `undefined` uses the scan default.
  * @returns Every distinct prefix found, sorted alphabetically.
  */
 export async function discoverPrefixes(
   redis: RedisConnection,
+  scanCount?: number,
 ): Promise<string[]> {
   const prefixes = new Set<string>();
   // Strip the trailing `:<queue>:<suffix>` to recover the full prefix, which
@@ -23,8 +25,8 @@ export async function discoverPrefixes(
     return parts.slice(0, -2).join(":") || null;
   };
 
-  await collectPrefixes(redis, "*:*:meta", prefixOf, prefixes);
-  await collectPrefixes(redis, "*:*:id", prefixOf, prefixes);
+  await collectPrefixes(redis, "*:*:meta", prefixOf, prefixes, scanCount);
+  await collectPrefixes(redis, "*:*:id", prefixOf, prefixes, scanCount);
 
   return Array.from(prefixes).sort();
 }
@@ -43,12 +45,14 @@ export async function discoverPrefixes(
  * @param redis - Redis client used to expand `*` and glob patterns.
  * @param configured - Configured prefix entries (literals, globs, or `"*"`); `undefined`/empty falls back.
  * @param defaultPrefix - Prefix returned when nothing is configured or no pattern matches.
+ * @param scanCount - Keys per SCAN call; `undefined` uses the scan default.
  * @returns The concrete prefixes to query, de-duplicated and sorted.
  */
 export async function resolveConfiguredPrefixes(
   redis: RedisConnection,
   configured: string[] | undefined,
   defaultPrefix: string,
+  scanCount?: number,
 ): Promise<string[]> {
   if (!configured || configured.length === 0) {
     return [defaultPrefix];
@@ -57,11 +61,15 @@ export async function resolveConfiguredPrefixes(
   const resolved = new Set<string>();
   for (const entry of configured) {
     if (entry === "*") {
-      for (const prefix of await discoverPrefixes(redis)) {
+      for (const prefix of await discoverPrefixes(redis, scanCount)) {
         resolved.add(prefix);
       }
     } else if (entry.includes("*")) {
-      for (const prefix of await discoverPrefixesMatching(redis, entry)) {
+      for (const prefix of await discoverPrefixesMatching(
+        redis,
+        entry,
+        scanCount,
+      )) {
         resolved.add(prefix);
       }
     } else {
@@ -83,18 +91,32 @@ export async function resolveConfiguredPrefixes(
  *
  * @param redis - Redis client to scan (fans out across cluster masters).
  * @param pattern - Glob prefix pattern, e.g. `local:{*}`.
+ * @param scanCount - Keys per SCAN call; `undefined` uses the scan default.
  * @returns The concrete prefixes matching the pattern, sorted alphabetically.
  */
 export async function discoverPrefixesMatching(
   redis: RedisConnection,
   pattern: string,
+  scanCount?: number,
 ): Promise<string[]> {
   const prefixes = new Set<string>();
   const matcher = prefixPatternToRegExp(pattern);
   const extractPrefix = (key: string) => matcher.exec(key)?.[0] ?? null;
 
-  await collectPrefixes(redis, `${pattern}:*:meta`, extractPrefix, prefixes);
-  await collectPrefixes(redis, `${pattern}:*:id`, extractPrefix, prefixes);
+  await collectPrefixes(
+    redis,
+    `${pattern}:*:meta`,
+    extractPrefix,
+    prefixes,
+    scanCount,
+  );
+  await collectPrefixes(
+    redis,
+    `${pattern}:*:id`,
+    extractPrefix,
+    prefixes,
+    scanCount,
+  );
 
   return Array.from(prefixes).sort();
 }
@@ -123,15 +145,22 @@ export function prefixPatternToRegExp(pattern: string): RegExp {
  * @param pattern - Redis glob MATCH pattern.
  * @param extractPrefix - Maps a matched key to its prefix, or `null` to skip it.
  * @param out - Set accumulating the discovered prefixes (mutated in place).
+ * @param scanCount - Keys per SCAN call; `undefined` uses the scan default.
  */
 async function collectPrefixes(
   redis: RedisConnection,
   pattern: string,
   extractPrefix: (key: string) => string | null,
   out: Set<string>,
+  scanCount: number | undefined,
 ): Promise<void> {
-  await scanMatching(redis, pattern, (key) => {
-    const prefix = extractPrefix(key);
-    if (prefix) out.add(prefix);
-  });
+  await scanMatching(
+    redis,
+    pattern,
+    (key) => {
+      const prefix = extractPrefix(key);
+      if (prefix) out.add(prefix);
+    },
+    { count: scanCount },
+  );
 }
