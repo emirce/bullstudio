@@ -1,5 +1,11 @@
 # @bullstudio/hono
 
+## 2.5.6
+
+### Patch Changes
+
+- @bullstudio/embedded-core@2.5.6
+
 ## 2.5.5
 
 ### Patch Changes

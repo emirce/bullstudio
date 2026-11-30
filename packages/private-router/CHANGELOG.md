@@ -1,5 +1,11 @@
 # @bullstudio/private-router
 
+## 0.0.15
+
+### Patch Changes
+
+- @bullstudio/connect-types@2.5.6
+
 ## 0.0.14
 
 ### Patch Changes
