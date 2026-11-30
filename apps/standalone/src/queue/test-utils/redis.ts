@@ -4,8 +4,19 @@ import Redis from "ioredis";
 export const TEST_REDIS_URL =
   process.env.TEST_REDIS_URL ?? "redis://localhost:6379/15";
 
-export function createTestRedis(): Redis {
-  return new Redis(TEST_REDIS_URL, {
+/**
+ * `TEST_REDIS_URL` pointed at another database index. Tests that scan the
+ * whole keyspace (`REDIS_PREFIX=*`) use one no other test file uses, since
+ * other packages' tests write to the shared database concurrently in CI.
+ */
+export function testRedisUrlWithDb(db: number): string {
+  const url = new URL(TEST_REDIS_URL);
+  url.pathname = `/${db}`;
+  return url.toString();
+}
+
+export function createTestRedis(url: string = TEST_REDIS_URL): Redis {
+  return new Redis(url, {
     maxRetriesPerRequest: null,
     lazyConnect: false,
     retryStrategy: () => null,

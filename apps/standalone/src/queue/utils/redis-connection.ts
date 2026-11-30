@@ -107,19 +107,21 @@ export function scanTargets(connection: RedisConnection): Redis[] {
 }
 
 const MAX_SCAN_ITERATIONS = 10_000;
+const DEFAULT_SCAN_COUNT = 200;
 
 /**
  * SCAN the whole keyspace behind `connection` for keys matching `pattern`,
  * invoking `onKey` for each match. Fans out across every master node on a
  * cluster. Each node's cursor is bounded by MAX_SCAN_ITERATIONS as a runaway
- * guard.
+ * guard. `count` is the keys per SCAN call (default DEFAULT_SCAN_COUNT).
  */
 export async function scanMatching(
   connection: RedisConnection,
   pattern: string,
   onKey: (key: string) => void,
-  options: { stopAfterFirstMatch?: boolean } = {},
+  options: { stopAfterFirstMatch?: boolean; count?: number } = {},
 ): Promise<void> {
+  const count = options.count ?? DEFAULT_SCAN_COUNT;
   for (const node of scanTargets(connection)) {
     let cursor = "0";
     let iterations = 0;
@@ -129,7 +131,7 @@ export async function scanMatching(
         "MATCH",
         pattern,
         "COUNT",
-        200,
+        count,
       );
       cursor = next;
       for (const key of keys) {

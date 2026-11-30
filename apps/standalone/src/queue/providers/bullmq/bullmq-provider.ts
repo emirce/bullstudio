@@ -94,6 +94,7 @@ export class BullMqProvider implements QueueService {
         this.connection,
         configured,
         this.defaultPrefix,
+        this.config.scanCount,
       );
     } else if (configured && configured.length > 0 && !hasPattern) {
       this.resolvedPrefixes = configured;
@@ -426,14 +427,19 @@ export class BullMqProvider implements QueueService {
     const seen = new Set<string>();
 
     for (const prefix of prefixes) {
-      await scanMatching(this.connection, `${prefix}:*:meta`, (key) => {
-        const name = parseQueueNameFromKey(key, prefix, "meta");
-        if (!name) return;
-        const composite = this.queueKey(prefix, name);
-        if (seen.has(composite)) return;
-        seen.add(composite);
-        result.push({ name, prefix });
-      });
+      await scanMatching(
+        this.connection,
+        `${prefix}:*:meta`,
+        (key) => {
+          const name = parseQueueNameFromKey(key, prefix, "meta");
+          if (!name) return;
+          const composite = this.queueKey(prefix, name);
+          if (seen.has(composite)) return;
+          seen.add(composite);
+          result.push({ name, prefix });
+        },
+        { count: this.config.scanCount },
+      );
     }
 
     return result;

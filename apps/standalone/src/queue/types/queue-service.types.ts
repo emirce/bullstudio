@@ -41,6 +41,8 @@ export interface QueueServiceConfig {
   prefixes?: string[];
   /** Connect with a Redis Cluster client (set by provider detection). */
   cluster?: boolean;
+  /** Keys per SCAN call during discovery. Defaults to `DEFAULT_SCAN_COUNT`. */
+  scanCount?: number;
   eventCallbacks?: QueueServiceEventCallbacks;
 }
 
