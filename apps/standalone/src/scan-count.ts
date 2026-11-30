@@ -4,5 +4,5 @@
  */
 export function getScanCount(): number | undefined {
   const count = Number(process.env.REDIS_SCAN_COUNT);
-  return Number.isInteger(count) && count > 0 ? count : undefined;
+  return Number.isSafeInteger(count) && count > 0 ? count : undefined;
 }

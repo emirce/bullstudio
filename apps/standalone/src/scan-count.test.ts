@@ -55,7 +55,7 @@ describe("getScanCount", () => {
     expect(getScanCount()).toBe(1000);
   });
 
-  it.each(["0", "-5", "1.5", "abc", "5000abc"])(
+  it.each(["0", "-5", "1.5", "abc", "5000abc", "1e20"])(
     "ignores %j, which SCAN would reject",
     (value) => {
       process.env.REDIS_SCAN_COUNT = value;
