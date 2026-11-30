@@ -15,7 +15,7 @@ import { resolveConfiguredPrefixes } from "./queue/detection/prefix-discovery";
 import {
   createTestRedis,
   ensureRedisAvailable,
-  TEST_REDIS_URL,
+  testRedisUrlWithDb,
   uniquePrefix,
 } from "./queue/test-utils/redis";
 import { seedBullQueue } from "./queue/test-utils/seed-bull";
@@ -65,13 +65,17 @@ describe("getScanCount", () => {
 });
 
 describe("REDIS_SCAN_COUNT reaches every SCAN of a queue load", () => {
+  // Full discovery (`*`) queries every queue in the database, so this suite
+  // gets a database to itself: other packages' tests write to the default one
+  // concurrently in CI.
+  const redisUrl = testRedisUrlWithDb(14);
   let redis: Redis;
   let queue: Queue;
   let prefix: string;
 
   beforeAll(async () => {
     await ensureRedisAvailable();
-    redis = createTestRedis();
+    redis = createTestRedis(redisUrl);
     prefix = uniquePrefix("scan-count");
     queue = new Queue("orders", { connection: redis, prefix });
     await queue.add("job", {});
@@ -91,7 +95,7 @@ describe("REDIS_SCAN_COUNT reaches every SCAN of a queue load", () => {
 
   /** Load the queue list the way the dashboard does; report each SCAN's COUNT. */
   async function loadQueues(env: { prefix: string; scanCount?: string }) {
-    vi.stubEnv("REDIS_URL", TEST_REDIS_URL);
+    vi.stubEnv("REDIS_URL", redisUrl);
     vi.stubEnv("REDIS_PREFIX", env.prefix);
     vi.stubEnv("REDIS_SCAN_COUNT", env.scanCount);
     const scan = vi.spyOn(Redis.prototype, "scan");
@@ -122,7 +126,11 @@ describe("REDIS_SCAN_COUNT reaches every SCAN of a queue load", () => {
 
   it("uses the configured count for Bull (not BullMQ) queues", async () => {
     const bullPrefix = uniquePrefix("scan-count-bull");
-    const bull = await seedBullQueue({ prefix: bullPrefix, name: "invoices" });
+    const bull = await seedBullQueue({
+      prefix: bullPrefix,
+      name: "invoices",
+      redisUrl,
+    });
     try {
       // A pattern, so the Bull provider also expands prefixes itself.
       const { queues, counts } = await loadQueues({
