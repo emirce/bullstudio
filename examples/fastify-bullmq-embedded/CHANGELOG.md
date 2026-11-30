@@ -1,5 +1,12 @@
 # @bullstudio/example-fastify-bullmq-embedded
 
+## 0.0.14
+
+### Patch Changes
+
+- @bullstudio/fastify@2.5.6
+- @bullstudio/bullmq-adapter@2.5.6
+
 ## 0.0.13
 
 ### Patch Changes

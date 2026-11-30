@@ -1,5 +1,11 @@
 # bullstudio
 
+## 2.5.6
+
+### Patch Changes
+
+- b2cef22: Add `REDIS_SCAN_COUNT` to set the keys per Redis `SCAN` call during standalone queue discovery (default `200`).
+
 ## 2.5.5
 
 ### Patch Changes

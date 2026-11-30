@@ -1,5 +1,12 @@
 # @bullstudio/nestjs
 
+## 2.5.6
+
+### Patch Changes
+
+- @bullstudio/express@2.5.6
+- @bullstudio/fastify@2.5.6
+
 ## 2.5.5
 
 ### Patch Changes

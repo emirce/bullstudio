@@ -1,5 +1,11 @@
 # @bullstudio/frontend
 
+## 0.0.15
+
+### Patch Changes
+
+- @bullstudio/private-router@0.0.15
+
 ## 0.0.14
 
 ### Patch Changes
