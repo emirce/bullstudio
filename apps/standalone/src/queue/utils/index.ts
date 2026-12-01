@@ -8,3 +8,4 @@ export {
   scanTargets,
 } from "./redis-connection";
 export { redisReconnectStrategy } from "./redis-retry";
+export { StaleWhileRevalidateCache } from "./stale-while-revalidate-cache";

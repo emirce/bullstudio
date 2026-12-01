@@ -61,6 +61,10 @@ export async function createQueueProvider(
 
     let prefixes = config.prefixes;
 
+    // Discovered prefixes only pick the prefix to detect the provider type
+    // from. The provider keeps "*" and expands it itself, so it rediscovers
+    // prefixes whenever its queue cache is cleared, including ones created
+    // after startup.
     if (prefixes?.includes("*")) {
       const found = await discoverPrefixes(redis, config.scanCount);
       if (found.length > 0) {
@@ -73,7 +77,7 @@ export async function createQueueProvider(
       }
     }
 
-    finalConfig = { ...config, prefixes, cluster };
+    finalConfig = { ...config, cluster };
 
     const detectionPrefix = prefixes?.[0] ?? config.prefix ?? "bull";
     const detection = await detectProvider(

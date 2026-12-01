@@ -69,6 +69,25 @@ describe("createQueueProvider", () => {
     expect(await provider.getPrefixes()).toEqual(["bull"]);
   });
 
+  it("discovers prefixes created after startup once the cache is cleared", async () => {
+    provider = await createQueueProvider({
+      redisUrl: TEST_REDIS_URL,
+      prefixes: ["*"],
+    });
+    await provider.connect();
+    expect(await provider.getQueues()).toEqual([]);
+
+    bullmqSeeds.push(
+      await seedBullMqQueue({ prefix: "prod", name: "payments" }),
+    );
+    provider.clearQueueCache();
+
+    expect(await provider.getPrefixes()).toEqual(["prod"]);
+    expect(await provider.getQueues()).toEqual([
+      expect.objectContaining({ name: "payments", prefix: "prod" }),
+    ]);
+  });
+
   it("respects a custom config.prefix as the empty-DB fallback", async () => {
     provider = await createQueueProvider({
       redisUrl: TEST_REDIS_URL,

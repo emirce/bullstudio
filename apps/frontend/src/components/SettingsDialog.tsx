@@ -1,3 +1,4 @@
+import { Button } from "@bullstudio/ui/components/button";
 import {
   Dialog,
   DialogContent,
@@ -16,10 +17,13 @@ import {
 } from "@bullstudio/ui/components/select";
 import { Switch } from "@bullstudio/ui/components/switch";
 import { cn } from "@bullstudio/ui/lib/utils";
-import { Monitor, Moon, Settings, Sun } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Monitor, Moon, RefreshCw, Settings, Sun } from "lucide-react";
 import { useId } from "react";
+import { toast } from "sonner";
 import { usePolling } from "@/components/PollingProvider";
 import { type Theme, useTheme } from "@/components/ThemeProvider";
+import { useTRPC } from "@/integrations/trpc/react";
 
 const intervalOptions = [2000, 5000, 10000, 30000];
 
@@ -40,6 +44,25 @@ export function SettingsDialog() {
   const { theme, setTheme } = useTheme();
   const autoRefreshId = useId();
   const intervalId = useId();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: connectionInfo } = useQuery(
+    trpc.connection.info.queryOptions(),
+  );
+  // Only standalone mode discovers (and caches) queues by scanning Redis.
+  const discoversQueues = connectionInfo?.queueSource.mode === "standalone";
+  const refreshQueues = useMutation(
+    trpc.queues.refresh.mutationOptions({
+      // Wait for the rescan so the button stays busy until the list is fresh.
+      onSuccess: () =>
+        queryClient.invalidateQueries({ queryKey: trpc.queues.pathKey() }),
+      onError: (error) => {
+        toast.error("Failed to refresh queue list", {
+          description: error.message,
+        });
+      },
+    }),
+  );
 
   // Always keep the current interval selectable, and drop presets faster than
   // the operator's floor so users can't poll below it.
@@ -142,6 +165,29 @@ export function SettingsDialog() {
               Polling is managed by your administrator and can't be changed
               here.
             </p>
+          )}
+
+          {discoversQueues && (
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-0.5">
+                <Label>Queue list</Label>
+                <p className="text-muted-foreground text-sm">
+                  Discovered queues are cached. Rescan Redis to show newly
+                  created queues right away.
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={refreshQueues.isPending}
+                onClick={() => refreshQueues.mutate()}
+              >
+                <RefreshCw
+                  className={cn(refreshQueues.isPending && "animate-spin")}
+                />
+                Refresh
+              </Button>
+            </div>
           )}
         </div>
       </DialogContent>

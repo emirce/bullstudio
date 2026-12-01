@@ -30,6 +30,9 @@ export interface QueueServiceEventCallbacks {
   onReconnected?: () => void;
 }
 
+/** Default for `QueueServiceConfig.discoveryCacheTtl`, in milliseconds. */
+export const DEFAULT_DISCOVERY_CACHE_TTL = 300_000;
+
 /**
  * Configuration for initializing a queue service provider.
  */
@@ -43,6 +46,11 @@ export interface QueueServiceConfig {
   cluster?: boolean;
   /** Keys per SCAN call during discovery. Defaults to `DEFAULT_SCAN_COUNT`. */
   scanCount?: number;
+  /**
+   * How long discovered queues are cached, in milliseconds. Defaults to
+   * `DEFAULT_DISCOVERY_CACHE_TTL`; 0 disables the cache.
+   */
+  discoveryCacheTtl?: number;
   eventCallbacks?: QueueServiceEventCallbacks;
 }
 
@@ -67,6 +75,11 @@ export interface QueueService {
 
   /** Return all discovered prefixes. */
   getPrefixes(): Promise<string[]>;
+
+  /**
+   * Drop the cached prefixes and queue list so the next load rescans Redis.
+   */
+  clearQueueCache(): void;
 
   // Queue operations
   getQueues(): Promise<Queue[]>;

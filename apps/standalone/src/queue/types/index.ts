@@ -6,3 +6,4 @@ export type {
   QueueServiceConfig,
   QueueServiceEventCallbacks,
 } from "./queue-service.types";
+export { DEFAULT_DISCOVERY_CACHE_TTL } from "./queue-service.types";

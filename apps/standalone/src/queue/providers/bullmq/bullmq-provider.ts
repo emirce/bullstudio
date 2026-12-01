@@ -25,11 +25,15 @@ import type {
   QueueServiceConfig,
   QueueServiceEventCallbacks,
 } from "../../types";
-import { getProviderCapabilities } from "../../types";
+import {
+  DEFAULT_DISCOVERY_CACHE_TTL,
+  getProviderCapabilities,
+} from "../../types";
 import {
   createRedisConnection,
   type RedisConnection,
   redisReconnectStrategy,
+  StaleWhileRevalidateCache,
   scanMatching,
 } from "../../utils";
 import { parseQueueNameFromKey } from "../redis-key";
@@ -55,9 +59,25 @@ export class BullMqProvider implements QueueService {
       ...config,
     };
     this.eventCallbacks = config.eventCallbacks ?? {};
+    this.discoveredQueues = new StaleWhileRevalidateCache(
+      () => this.discoverQueues(),
+      {
+        ttlMs: config.discoveryCacheTtl ?? DEFAULT_DISCOVERY_CACHE_TTL,
+        onRefreshError: (error) =>
+          console.error(
+            "[BullMqProvider] Queue discovery refresh failed:",
+            error,
+          ),
+      },
+    );
   }
 
   private resolvedPrefixes: string[] | null = null;
+  /** Bumped on every clear so an expansion started before it isn't kept. */
+  private prefixGeneration = 0;
+  private readonly discoveredQueues: StaleWhileRevalidateCache<
+    { name: string; prefix: string }[]
+  >;
 
   private queueKey(prefix: string, name: string): string {
     return `${prefix}\0${name}`;
@@ -90,12 +110,17 @@ export class BullMqProvider implements QueueService {
     const hasPattern = configured?.some((p) => p.includes("*")) ?? false;
     if (hasPattern && this.connection) {
       // Expand "*" (all prefixes) and globs like "local:{*}" against Redis.
-      this.resolvedPrefixes = await resolveConfiguredPrefixes(
+      const generation = this.prefixGeneration;
+      const prefixes = await resolveConfiguredPrefixes(
         this.connection,
         configured,
         this.defaultPrefix,
         this.config.scanCount,
       );
+      if (generation === this.prefixGeneration) {
+        this.resolvedPrefixes = prefixes;
+      }
+      return prefixes;
     } else if (configured && configured.length > 0 && !hasPattern) {
       this.resolvedPrefixes = configured;
     } else {
@@ -188,9 +213,9 @@ export class BullMqProvider implements QueueService {
       if (this._isReconnecting) {
         this._isReconnecting = false;
         this._isConnected = true;
-        // Re-resolve prefixes after a reconnect: new queues/prefixes may have
+        // Rediscover after a reconnect: new queues/prefixes may have
         // appeared while disconnected.
-        this.resolvedPrefixes = null;
+        this.clearQueueCache();
         this.eventCallbacks.onReconnected?.();
       }
     });
@@ -210,8 +235,14 @@ export class BullMqProvider implements QueueService {
     }
 
     this._isConnected = false;
-    // Drop memoized prefixes so a fresh connection re-resolves them.
+    // Drop cached discovery so a fresh connection rediscovers.
+    this.clearQueueCache();
+  }
+
+  clearQueueCache(): void {
     this.resolvedPrefixes = null;
+    this.prefixGeneration++;
+    this.discoveredQueues.clear();
   }
 
   isConnected(): boolean {
@@ -223,7 +254,7 @@ export class BullMqProvider implements QueueService {
   }
 
   async getQueues(): Promise<IQueue[]> {
-    const discovered = await this.discoverQueues();
+    const discovered = await this.discoveredQueues.get();
     const queues = await Promise.all(
       discovered.map((q) => this.getQueue(q.name, q.prefix)),
     );

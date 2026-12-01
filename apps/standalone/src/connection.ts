@@ -1,6 +1,6 @@
 import { FlowProducer } from "bullmq";
+import { getDiscoveryCacheTtl } from "./discovery-cache-ttl";
 import { getPrefixes } from "./prefixes";
-import { getScanCount } from "./scan-count";
 import {
   createQueueProvider,
   type QueueService,
@@ -11,6 +11,7 @@ import {
   type RedisConnection,
   redisReconnectStrategy,
 } from "./queue/utils";
+import { getScanCount } from "./scan-count";
 
 let provider: QueueService | null = null;
 let providerRedisUrl: string | null = null;
@@ -40,6 +41,7 @@ export const getQueueProvider = async (): Promise<QueueService> => {
           redisUrl,
           prefixes: getPrefixes(),
           scanCount: getScanCount(),
+          discoveryCacheTtl: getDiscoveryCacheTtl(),
         };
         const p = await createQueueProvider(cfg);
         await p.connect();
