@@ -13,7 +13,7 @@
     "@bullstudio/bullmq-adapter": "workspace:*",
     "@bullstudio/next": "workspace:*",
     "@trpc/server": "^11.31.6",
-    "bullmq": "^5.79.2",
+    "bullmq": "^6.7.10",
     "ioredis": "^5.11.1",
     "next": "^16.4.6",
     "react": "19.3.1",
