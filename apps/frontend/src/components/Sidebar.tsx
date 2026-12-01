@@ -16,7 +16,14 @@ import {
 import { cn } from "@bullstudio/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Database, LayoutDashboard, LogOut, Search, X } from "lucide-react";
+import {
+  ArrowUpCircle,
+  Database,
+  LayoutDashboard,
+  LogOut,
+  Search,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { JobDistributionPie } from "@/components/overview/JobDistributionPie";
 import { usePolling } from "@/components/PollingProvider";
@@ -24,6 +31,7 @@ import { useQueueSearch } from "@/components/QueueSearchProvider";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { VERSION } from "@/const";
 import { useTRPC } from "@/integrations/trpc/react";
+import { getLatestRelease, isNewerVersion } from "@/lib/latest-release";
 import { queueRouteParam } from "@/lib/queue-key";
 import { queueMatchesQuery } from "@/lib/queue-search";
 import { getQueueSourceViewModel } from "@/lib/queue-source-status";
@@ -191,21 +199,27 @@ export function AppSidebar() {
       {/* Header with Logo */}
       <SidebarHeader className="h-16 shrink-0 justify-center border-b border-sidebar-border px-4">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="flex min-w-0 items-center gap-3">
-            <img
-              src={dashboardLogo?.src ?? getAssetUrl("/logo.svg")}
-              alt={dashboardLogo?.alt ?? "bullstudio"}
-              className="size-8 shrink-0"
-            />
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" className="shrink-0">
+              <img
+                src={dashboardLogo?.src ?? getAssetUrl("/logo.svg")}
+                alt={dashboardLogo?.alt ?? "bullstudio"}
+                className="size-8"
+              />
+            </Link>
             <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="truncate font-semibold text-sm text-sidebar-foreground">
+              <Link
+                to="/"
+                className="truncate font-semibold text-sm text-sidebar-foreground"
+              >
                 {dashboardTitle}
-              </span>
-              <span className="text-[10px] text-sidebar-foreground/55 uppercase tracking-wider">
-                {dashboardIdentity ? "Embedded" : "Standalone"}
-              </span>
+              </Link>
+              <div className="flex items-center gap-1.5 text-[10px] text-sidebar-foreground/55">
+                <span>{VERSION}</span>
+                <UpdateAvailableLink />
+              </div>
             </div>
-          </Link>
+          </div>
           <button
             type="button"
             onClick={toggleSearch}
@@ -341,14 +355,9 @@ export function AppSidebar() {
 
       {/* Footer */}
       <SidebarFooter className="shrink-0 gap-3 border-t border-sidebar-border p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-2">
-        <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
-          <SettingsDialog />
-          <LogoutButton />
-        </div>
+        <LogoutButton />
         <div className="flex items-center justify-between text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
-          <span className="group-data-[collapsible=icon]:hidden">
-            {VERSION}
-          </span>
+          <SettingsDialog />
           <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
             <a
               href="https://github.com/emirce/bullstudio"
@@ -370,6 +379,32 @@ export function AppSidebar() {
         </div>
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+function UpdateAvailableLink() {
+  const { data: latest } = useQuery({
+    queryKey: ["github", "latest-release"],
+    queryFn: () => getLatestRelease(),
+    // getLatestRelease caches in localStorage; fetch once per page load.
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+
+  if (!latest || !isNewerVersion(latest.version, VERSION)) {
+    return null;
+  }
+
+  return (
+    <a
+      href={latest.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Bullstudio ${latest.version} is available`}
+      className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400 transition-colors"
+    >
+      <ArrowUpCircle className="size-3" />
+      {latest.version} available
+    </a>
   );
 }
 
@@ -413,7 +448,7 @@ function LogoutButton() {
       type="button"
       onClick={logout}
       title="Log out"
-      className="flex h-8 flex-1 items-center justify-center gap-2 rounded-md text-sidebar-foreground/60 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:flex-none"
+      className="flex h-8 items-center justify-center gap-2 rounded-md text-sidebar-foreground/60 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50 group-data-[collapsible=icon]:size-8"
     >
       <LogOut className="size-4" />
       <span className="group-data-[collapsible=icon]:hidden">Log out</span>
