@@ -25,13 +25,15 @@ import type {
   QueueServiceConfig,
   QueueServiceEventCallbacks,
 } from "../../types";
-import { getProviderCapabilities } from "../../types";
+import {
+  DEFAULT_DISCOVERY_CACHE_TTL,
+  getProviderCapabilities,
+} from "../../types";
 import {
   createRedisConnection,
-  DEFAULT_DISCOVERY_CACHE_TTL,
-  DiscoveryCache,
   type RedisConnection,
   redisReconnectStrategy,
+  StaleWhileRevalidateCache,
   scanMatching,
 } from "../../utils";
 import { parseQueueNameFromKey } from "../redis-key";
@@ -57,16 +59,23 @@ export class BullMqProvider implements QueueService {
       ...config,
     };
     this.eventCallbacks = config.eventCallbacks ?? {};
-    this.discoveredQueues = new DiscoveryCache(
+    this.discoveredQueues = new StaleWhileRevalidateCache(
       () => this.discoverQueues(),
-      config.discoveryCacheTtl ?? DEFAULT_DISCOVERY_CACHE_TTL,
+      {
+        ttlMs: config.discoveryCacheTtl ?? DEFAULT_DISCOVERY_CACHE_TTL,
+        onRefreshError: (error) =>
+          console.error(
+            "[BullMqProvider] Queue discovery refresh failed:",
+            error,
+          ),
+      },
     );
   }
 
   private resolvedPrefixes: string[] | null = null;
   /** Bumped on every clear so an expansion started before it isn't kept. */
   private prefixGeneration = 0;
-  private readonly discoveredQueues: DiscoveryCache<
+  private readonly discoveredQueues: StaleWhileRevalidateCache<
     { name: string; prefix: string }[]
   >;
 

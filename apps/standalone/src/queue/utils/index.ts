@@ -1,8 +1,4 @@
 export {
-  DEFAULT_DISCOVERY_CACHE_TTL,
-  DiscoveryCache,
-} from "./discovery-cache";
-export {
   createRedisConnection,
   isClusterEnabled,
   parseRedisUrl,
@@ -12,3 +8,4 @@ export {
   scanTargets,
 } from "./redis-connection";
 export { redisReconnectStrategy } from "./redis-retry";
+export { StaleWhileRevalidateCache } from "./stale-while-revalidate-cache";

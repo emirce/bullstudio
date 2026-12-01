@@ -30,6 +30,9 @@ export interface QueueServiceEventCallbacks {
   onReconnected?: () => void;
 }
 
+/** Default for `QueueServiceConfig.discoveryCacheTtl`, in milliseconds. */
+export const DEFAULT_DISCOVERY_CACHE_TTL = 30_000;
+
 /**
  * Configuration for initializing a queue service provider.
  */

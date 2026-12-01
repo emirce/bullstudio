@@ -1,9 +1,15 @@
-/** Default TTL for cached queue discovery. */
-export const DEFAULT_DISCOVERY_CACHE_TTL = 30_000;
+export interface StaleWhileRevalidateCacheOptions {
+  /** How long a loaded value is fresh, in milliseconds. 0 disables caching. */
+  ttlMs: number;
+  /** Clock, injectable for tests. Defaults to `Date.now`. */
+  now?: () => number;
+  /** Called when a background refresh fails. Defaults to `console.error`. */
+  onRefreshError?: (error: unknown) => void;
+}
 
 /**
- * Caches the result of an expensive discovery (a keyspace SCAN) with
- * stale-while-revalidate semantics:
+ * Caches a single value that is expensive to load (such as the result of a
+ * keyspace SCAN) with stale-while-revalidate semantics:
  *
  * - Reads within `ttlMs` of the last load return the cached value.
  * - Once expired, reads return the stale value right away and start one
@@ -14,18 +20,29 @@ export const DEFAULT_DISCOVERY_CACHE_TTL = 30_000;
  *
  * A TTL of 0 disables caching (concurrent reads still share one load).
  */
-export class DiscoveryCache<T> {
+export class StaleWhileRevalidateCache<T> {
   private entry: { value: T; loadedAt: number } | null = null;
   private inFlight: Promise<T> | null = null;
   private generation = 0;
 
+  private readonly ttlMs: number;
+  private readonly now: () => number;
+  private readonly onRefreshError: (error: unknown) => void;
+
   constructor(
     private readonly load: () => Promise<T>,
-    private readonly ttlMs: number,
-    private readonly now: () => number = Date.now,
-    private readonly onRefreshError: (error: unknown) => void = (error) =>
-      console.error("[DiscoveryCache] Background refresh failed:", error),
-  ) {}
+    options: StaleWhileRevalidateCacheOptions,
+  ) {
+    this.ttlMs = options.ttlMs;
+    this.now = options.now ?? Date.now;
+    this.onRefreshError =
+      options.onRefreshError ??
+      ((error) =>
+        console.error(
+          "[StaleWhileRevalidateCache] Background refresh failed:",
+          error,
+        ));
+  }
 
   async get(): Promise<T> {
     const entry = this.entry;

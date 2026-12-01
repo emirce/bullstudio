@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DiscoveryCache } from "./discovery-cache";
+import { StaleWhileRevalidateCache } from "./stale-while-revalidate-cache";
 
 /** A loader whose calls resolve only when the test says so. */
 function controlledLoader<T>() {
@@ -30,11 +30,14 @@ function clock(start = 0) {
   };
 }
 
-describe("DiscoveryCache", () => {
+describe("StaleWhileRevalidateCache", () => {
   it("serves repeated reads within the TTL from one load", async () => {
     const time = clock();
     const load = vi.fn(async () => ["orders"]);
-    const cache = new DiscoveryCache(load, 30_000, time.now);
+    const cache = new StaleWhileRevalidateCache(load, {
+      ttlMs: 30_000,
+      now: time.now,
+    });
 
     expect(await cache.get()).toEqual(["orders"]);
     time.advance(29_999);
@@ -45,7 +48,7 @@ describe("DiscoveryCache", () => {
 
   it("shares one in-flight load between concurrent reads", async () => {
     const loader = controlledLoader<string[]>();
-    const cache = new DiscoveryCache(loader.load, 30_000);
+    const cache = new StaleWhileRevalidateCache(loader.load, { ttlMs: 30_000 });
 
     const reads = [cache.get(), cache.get(), cache.get()];
     loader.resolve(0, ["orders"]);
@@ -61,7 +64,10 @@ describe("DiscoveryCache", () => {
   it("returns stale data after the TTL and refreshes in the background", async () => {
     const time = clock();
     const loader = controlledLoader<string[]>();
-    const cache = new DiscoveryCache(loader.load, 30_000, time.now);
+    const cache = new StaleWhileRevalidateCache(loader.load, {
+      ttlMs: 30_000,
+      now: time.now,
+    });
 
     const first = cache.get();
     loader.resolve(0, ["orders"]);
@@ -82,7 +88,11 @@ describe("DiscoveryCache", () => {
     const time = clock();
     const loader = controlledLoader<string[]>();
     const onError = vi.fn();
-    const cache = new DiscoveryCache(loader.load, 30_000, time.now, onError);
+    const cache = new StaleWhileRevalidateCache(loader.load, {
+      ttlMs: 30_000,
+      now: time.now,
+      onRefreshError: onError,
+    });
 
     const first = cache.get();
     loader.resolve(0, ["orders"]);
@@ -97,9 +107,12 @@ describe("DiscoveryCache", () => {
   });
 
   it("propagates a failed load when there is nothing cached", async () => {
-    const cache = new DiscoveryCache(async () => {
-      throw new Error("redis down");
-    }, 30_000);
+    const cache = new StaleWhileRevalidateCache(
+      async () => {
+        throw new Error("redis down");
+      },
+      { ttlMs: 30_000 },
+    );
 
     await expect(cache.get()).rejects.toThrow("redis down");
   });
@@ -109,7 +122,7 @@ describe("DiscoveryCache", () => {
       .fn<() => Promise<string[]>>()
       .mockResolvedValueOnce(["orders"])
       .mockResolvedValueOnce(["orders", "emails"]);
-    const cache = new DiscoveryCache(load, 30_000);
+    const cache = new StaleWhileRevalidateCache(load, { ttlMs: 30_000 });
 
     expect(await cache.get()).toEqual(["orders"]);
     cache.clear();
@@ -118,7 +131,7 @@ describe("DiscoveryCache", () => {
 
   it("does not cache a load that was in flight when the cache was cleared", async () => {
     const loader = controlledLoader<string[]>();
-    const cache = new DiscoveryCache(loader.load, 30_000);
+    const cache = new StaleWhileRevalidateCache(loader.load, { ttlMs: 30_000 });
 
     const beforeClear = cache.get();
     cache.clear();
@@ -135,7 +148,7 @@ describe("DiscoveryCache", () => {
 
   it("loads on every read when the TTL is 0", async () => {
     const load = vi.fn(async () => ["orders"]);
-    const cache = new DiscoveryCache(load, 0);
+    const cache = new StaleWhileRevalidateCache(load, { ttlMs: 0 });
 
     await cache.get();
     await cache.get();
