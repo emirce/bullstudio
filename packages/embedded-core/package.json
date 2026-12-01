@@ -49,7 +49,7 @@
   },
   "dependencies": {
     "@bullstudio/connect-types": "workspace:*",
-    "@trpc/server": "^11.31.3",
+    "@trpc/server": "^11.31.6",
     "superjson": "^2.2.7",
     "zod": "^4.6.7"
   },
@@ -57,8 +57,8 @@
     "@bullstudio/frontend": "workspace:*",
     "@bullstudio/private-router": "workspace:*",
     "@bullstudio/typescript-config": "workspace:*",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   }
 }
