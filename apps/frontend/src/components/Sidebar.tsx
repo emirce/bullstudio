@@ -355,11 +355,9 @@ export function AppSidebar() {
 
       {/* Footer */}
       <SidebarFooter className="shrink-0 gap-3 border-t border-sidebar-border p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-2">
-        <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2">
+        <LogoutButton />
+        <div className="flex items-center justify-between text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
           <SettingsDialog />
-          <LogoutButton />
-        </div>
-        <div className="flex items-center justify-end text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
           <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
             <a
               href="https://github.com/emirce/bullstudio"
@@ -450,7 +448,7 @@ function LogoutButton() {
       type="button"
       onClick={logout}
       title="Log out"
-      className="flex h-8 flex-1 items-center justify-center gap-2 rounded-md text-sidebar-foreground/60 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:flex-none"
+      className="flex h-8 items-center justify-center gap-2 rounded-md text-sidebar-foreground/60 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50 group-data-[collapsible=icon]:size-8"
     >
       <LogOut className="size-4" />
       <span className="group-data-[collapsible=icon]:hidden">Log out</span>

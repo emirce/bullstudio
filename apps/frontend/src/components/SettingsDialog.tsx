@@ -56,10 +56,10 @@ export function SettingsDialog() {
         <button
           type="button"
           title="Settings"
-          className="flex h-8 flex-1 items-center justify-center gap-2 rounded-md text-sidebar-foreground/60 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:flex-none"
+          aria-label="Settings"
+          className="flex size-8 items-center justify-center rounded-md text-sidebar-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring/50"
         >
           <Settings className="size-4" />
-          <span className="group-data-[collapsible=icon]:hidden">Settings</span>
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
