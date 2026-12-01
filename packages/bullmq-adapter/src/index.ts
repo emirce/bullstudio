@@ -26,6 +26,7 @@ import {
   type JobSchedulerJson,
   type JobType,
   type Queue,
+  type RedisClient,
   type RepeatOptions,
 } from "bullmq";
 
@@ -87,11 +88,13 @@ export function createBullMqQueueAdapter(
     },
     getJobs: async (options) => {
       const { filter, sort, limit = 100, offset = 0 } = options ?? {};
-      const jobs = await queue.getJobs(
-        resolveStatuses(filter?.status),
-        offset,
-        offset + limit - 1,
-      );
+      const statuses = resolveStatuses(queue, filter?.status);
+      // An empty type list makes BullMQ return every job, so a filter that
+      // only asks for types this BullMQ version lacks matches nothing.
+      if (statuses.length === 0) {
+        return [];
+      }
+      const jobs = await queue.getJobs(statuses, offset, offset + limit - 1);
       let mappedJobs = await Promise.all(
         jobs
           .filter((job): job is BullMqJob => job !== undefined)
@@ -109,7 +112,7 @@ export function createBullMqQueueAdapter(
     getJobsSummary: async (options) => {
       const summaries = await getJobsTrimmed(
         queue,
-        resolveStatuses(options?.filter?.status),
+        resolveStatuses(queue, options?.filter?.status),
         options?.offset ?? 0,
         (options?.offset ?? 0) + (options?.limit ?? 100) - 1,
       );
@@ -213,7 +216,15 @@ export function createBullMqQueueAdapter(
       if (target.id) {
         return queue.removeJobScheduler(target.id);
       }
-      return queue.removeRepeatableByKey(target.key);
+      // BullMQ v6 removed legacy repeatable jobs; for v5 queues the key may
+      // still point at one of them.
+      const legacy = queue as Queue & {
+        removeRepeatableByKey?: (key: string) => Promise<boolean>;
+      };
+      if (typeof legacy.removeRepeatableByKey === "function") {
+        return legacy.removeRepeatableByKey(target.key);
+      }
+      return queue.removeJobScheduler(target.key);
     },
   };
 }
@@ -323,7 +334,7 @@ async function getPotentialFlowRoots(
   limit: number,
 ): Promise<FlowSummaryCandidate[]> {
   const [recentJobs, waitingChildrenJobs] = await Promise.all([
-    queue.getJobs(resolveStatuses(undefined), 0, 499),
+    queue.getJobs(resolveStatuses(queue, undefined), 0, 499),
     queue.getJobs(["waiting-children"], 0, Math.max(limit * 2, 99)),
   ]);
 
@@ -506,6 +517,7 @@ type FlowSummaryCandidate = Pick<
 };
 
 function resolveStatuses(
+  queue: Queue,
   status?: JobQueryOptions["filter"] extends infer Filter
     ? Filter extends { status?: infer Status }
       ? Status
@@ -513,44 +525,91 @@ function resolveStatuses(
     : never,
 ): JobType[] {
   if (!status) {
-    return [
+    return withPausedType(queue, [
       "waiting",
       "active",
       "completed",
       "failed",
       "delayed",
-      "paused",
       "prioritized",
       "waiting-children",
-    ];
+    ]);
   }
 
-  return (Array.isArray(status) ? status : [status]) as JobType[];
+  const requested = (Array.isArray(status) ? status : [status]) as JobType[];
+  return withoutUnsupportedTypes(queue, requested);
 }
 
-function sanitizeJobTypes(types: JobType[] | JobType | undefined): JobType[] {
+function sanitizeJobTypes(
+  queue: Queue,
+  types: JobType[] | JobType | undefined,
+): JobType[] {
   const currentTypes = typeof types === "string" ? [types] : types;
 
   if (Array.isArray(currentTypes) && currentTypes.length > 0) {
-    const sanitizedTypes = [...currentTypes];
+    const sanitizedTypes = withoutUnsupportedTypes(queue, currentTypes);
 
-    if (sanitizedTypes.includes("waiting")) {
-      sanitizedTypes.push("paused");
+    if (sanitizedTypes.includes("waiting") && hasPausedList(queue)) {
+      sanitizedTypes.push(PAUSED);
     }
 
     return [...new Set(sanitizedTypes)];
   }
 
-  return [
+  return withPausedType(queue, [
     "active",
     "completed",
     "delayed",
     "failed",
-    "paused",
     "prioritized",
     "waiting",
     "waiting-children",
-  ];
+  ]);
+}
+
+// BullMQ v5 keeps jobs of a paused queue in a separate "paused" list. v6
+// removed that job type: those jobs are reported as "waiting" instead.
+const PAUSED = "paused" as JobType;
+
+// Typed loosely so this source also compiles against BullMQ v5, which has no
+// `getBackend()`.
+type QueueWithBackend = { getBackend?: () => unknown };
+
+function isBullMqV6(queue: Queue): boolean {
+  return typeof (queue as QueueWithBackend).getBackend === "function";
+}
+
+function hasPausedList(queue: Queue): boolean {
+  return !isBullMqV6(queue);
+}
+
+function withPausedType(queue: Queue, types: JobType[]): JobType[] {
+  return hasPausedList(queue) ? [...types, PAUSED] : types;
+}
+
+function withoutUnsupportedTypes(queue: Queue, types: JobType[]): JobType[] {
+  return hasPausedList(queue)
+    ? [...types]
+    : types.filter((type) => type !== PAUSED);
+}
+
+/**
+ * Returns the raw Redis client of a queue. BullMQ v5 exposes it as
+ * `Queue#client`; v6 moved it to the Redis backend (`getBackend().client`).
+ */
+async function getRedisClient(queue: Queue): Promise<RedisClient> {
+  const { getBackend } = queue as QueueWithBackend;
+  const source = (
+    typeof getBackend === "function" ? getBackend.call(queue) : queue
+  ) as { client?: Promise<RedisClient> };
+
+  if (!source.client) {
+    throw new Error(
+      `Queue "${queue.name}" does not use a Redis backend; Bullstudio requires Redis.`,
+    );
+  }
+
+  return source.client;
 }
 
 async function getJobMetaFromKey(
@@ -558,7 +617,7 @@ async function getJobMetaFromKey(
   jobId: string,
   jobKey: string,
 ): Promise<JobSummary | null> {
-  const client = await queue.client;
+  const client = await getRedisClient(queue);
   const [
     name,
     timestamp,
@@ -611,6 +670,10 @@ async function getJobsTrimmed(
   end = -1,
   asc = false,
 ): Promise<JobSummary[]> {
+  if (types?.length === 0) {
+    return [];
+  }
+
   if (typeof queue.getRanges !== "function") {
     const jobs = await queue.getJobs(types, start, end, asc);
     const mappedJobs = await Promise.all(
@@ -622,7 +685,7 @@ async function getJobsTrimmed(
   }
 
   const jobIds = await queue.getRanges(
-    sanitizeJobTypes(types),
+    sanitizeJobTypes(queue, types),
     start,
     end,
     asc,
@@ -670,14 +733,15 @@ function normalizeProgress(progress: number | string | object | boolean) {
 
 async function getJobCounts(queue: Queue) {
   const counts = await queue.getJobCounts(
-    "waiting",
-    "active",
-    "completed",
-    "failed",
-    "delayed",
-    "paused",
-    "prioritized",
-    "waiting-children",
+    ...withPausedType(queue, [
+      "waiting",
+      "active",
+      "completed",
+      "failed",
+      "delayed",
+      "prioritized",
+      "waiting-children",
+    ]),
   );
 
   return normalizeJobCounts(counts);
@@ -696,7 +760,7 @@ const clientCommandMessageReg = /ERR unknown command ['`]\s*client\s*['`]/;
 // The cluster fan-out and CLIENT-error handling mirror BullMQ's own `baseGetClients` so we
 // don't regress Redis Cluster or managed-Redis deployments.
 async function getCompatibleWorkers(queue: Queue) {
-  const client = await queue.client;
+  const client = await getRedisClient(queue);
   const prefix = getQueuePrefix(queue);
   const base64 = Buffer.from(queue.name).toString("base64");
   const exact = [`${prefix}:${queue.name}`, `${prefix}:${base64}`];

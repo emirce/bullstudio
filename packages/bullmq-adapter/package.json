@@ -48,7 +48,7 @@
     "provenance": true
   },
   "peerDependencies": {
-    "bullmq": "^5.0.0"
+    "bullmq": "^5.0.0 || ^6.0.0"
   },
   "dependencies": {
     "@bullstudio/connect-types": "workspace:*"

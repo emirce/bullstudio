@@ -95,6 +95,35 @@ describe("createBullMqQueueAdapter", () => {
     });
   });
 
+  it("does not request the paused job type from BullMQ v6 queues", async () => {
+    const getJobCounts = vi.fn(async () => ({ waiting: 2 }));
+    const getJobs = vi.fn(async () => []);
+    const queue = {
+      name: "email",
+      getBackend: () => ({}),
+      getJobCounts,
+      getJobs,
+    } as unknown as Queue;
+
+    const adapter = createBullMqQueueAdapter(queue);
+
+    await expect(adapter.getJobCounts()).resolves.toMatchObject({
+      waiting: 2,
+      paused: 0,
+    });
+    expect(getJobCounts.mock.calls[0]).not.toContain("paused");
+
+    await adapter.getJobs();
+    expect(getJobs.mock.calls[0]?.[0]).not.toContain("paused");
+
+    // Nothing is in a "paused" state on v6, and an empty type list would make
+    // BullMQ return every job.
+    await expect(
+      adapter.getJobs({ filter: { status: "paused" } }),
+    ).resolves.toEqual([]);
+    expect(getJobs).toHaveBeenCalledTimes(1);
+  });
+
   it("reads jobs from the supplied queue", async () => {
     const queue = {
       name: "email",
@@ -303,6 +332,38 @@ describe("createBullMqQueueAdapter", () => {
         },
       },
     ]);
+  });
+
+  it("reads workers through the Redis backend of BullMQ v6 queues", async () => {
+    const queue = {
+      name: "email",
+      getBackend: () => ({
+        client: Promise.resolve({
+          clientList: async () =>
+            "id=42 addr=127.0.0.1:6379 fd=7 name=bull:email:w:worker-a age=12 idle=2",
+        }),
+      }),
+    } as unknown as Queue;
+
+    const adapter = createBullMqQueueAdapter(queue);
+
+    await expect(adapter.getWorkerCount()).resolves.toEqual({
+      queueName: "email",
+      count: 1,
+    });
+  });
+
+  it("rejects BullMQ v6 queues without a Redis backend", async () => {
+    const queue = {
+      name: "email",
+      getBackend: () => ({}),
+    } as unknown as Queue;
+
+    const adapter = createBullMqQueueAdapter(queue);
+
+    await expect(adapter.listWorkers?.()).rejects.toThrow(
+      'Queue "email" does not use a Redis backend',
+    );
   });
 
   it("returns an empty BullMQ worker list", async () => {

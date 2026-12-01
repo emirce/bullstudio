@@ -273,6 +273,39 @@ describe("createBullMqQueueAdapter with Redis", () => {
     expect(remaining?.[0]).toMatchObject({ id: "heartbeat" });
   });
 
+  it("lists real workers and reads the jobs of a paused queue", async () => {
+    const prefix = uniquePrefix("bullmq-adapter");
+    const queue = track(new Queue("paused-ops", { prefix, connection }));
+    const adapter = createBullMqQueueAdapter(queue);
+    const worker = track(
+      new Worker("paused-ops", async () => ({ ok: true }), {
+        prefix,
+        connection,
+        name: "integration-worker",
+      }),
+    );
+    await worker.waitUntilReady();
+
+    await expect(adapter.getWorkerCount()).resolves.toEqual({
+      queueName: "paused-ops",
+      count: 1,
+    });
+
+    await adapter.pauseQueue();
+    const job = await queue.add("held", { ok: true });
+
+    // BullMQ v5 stores these jobs in a "paused" list; v6 reports them as
+    // waiting. Either way the "waiting" filter must find them.
+    const { jobCounts } = await adapter.getQueue();
+    expect(jobCounts.waiting + jobCounts.paused).toBe(1);
+    const waiting = await adapter.getJobsSummary({
+      filter: { status: "waiting" },
+    });
+    expect(waiting.map((summary) => summary.id)).toEqual([job.id]);
+    const all = await adapter.getJobs();
+    expect(all.map((entry) => entry.id)).toEqual([job.id]);
+  });
+
   it("reads native throughput metrics recorded by a worker", async () => {
     const prefix = uniquePrefix("bullmq-adapter");
     const queueName = "metrics";

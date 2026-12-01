@@ -73,7 +73,7 @@ The first implementation slice is core + Hono + BullMQ adapter + standalone refa
 - Queue adapters are function-based as the primary public API.
 - Queue adapters are per-queue values, not whole Redis backend providers.
 - The embedded core aggregates many queue adapters into the dashboard's multi-queue view.
-- BullMQ adapter support targets BullMQ 5+.
+- BullMQ adapter support targets BullMQ 5 and 6.
 - Bull adapter support targets Bull 4+.
 - Bull and BullMQ are peer dependencies of their queue adapter packages.
 - Queue adapter packages may use Bull or BullMQ as development dependencies for tests.
@@ -112,7 +112,7 @@ The first implementation slice is core + Hono + BullMQ adapter + standalone refa
 - Embedded Hono tests should verify private dashboard API responses from the same mount path.
 - Embedded queue source tests should verify that only supplied queues are visible.
 - Queue key tests should verify inferred keys, explicit keys, and duplicate-key failure.
-- Queue adapter tests should verify BullMQ 5+ behavior through the adapter contract.
+- Queue adapter tests should verify BullMQ 5 and 6 behavior through the adapter contract.
 - Read-only tests should verify that mutating operations are rejected by the core/server layer, not only hidden by UI state.
 - Dashboard protection tests should verify Basic Auth protection by default and the configured disabled/replaced protection path.
 - Host-owned queue tests should verify that embedded adapters do not close supplied queue instances or connections.
