@@ -199,21 +199,27 @@ export function AppSidebar() {
       {/* Header with Logo */}
       <SidebarHeader className="h-16 shrink-0 justify-center border-b border-sidebar-border px-4">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="flex min-w-0 items-center gap-3">
-            <img
-              src={dashboardLogo?.src ?? getAssetUrl("/logo.svg")}
-              alt={dashboardLogo?.alt ?? "bullstudio"}
-              className="size-8 shrink-0"
-            />
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" className="shrink-0">
+              <img
+                src={dashboardLogo?.src ?? getAssetUrl("/logo.svg")}
+                alt={dashboardLogo?.alt ?? "bullstudio"}
+                className="size-8"
+              />
+            </Link>
             <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="truncate font-semibold text-sm text-sidebar-foreground">
+              <Link
+                to="/"
+                className="truncate font-semibold text-sm text-sidebar-foreground"
+              >
                 {dashboardTitle}
-              </span>
-              <span className="text-[10px] text-sidebar-foreground/55 uppercase tracking-wider">
-                {dashboardIdentity ? "Embedded" : "Standalone"}
-              </span>
+              </Link>
+              <div className="flex items-center gap-1.5 text-[10px] text-sidebar-foreground/55">
+                <span>{VERSION}</span>
+                <UpdateAvailableLink />
+              </div>
             </div>
-          </Link>
+          </div>
           <button
             type="button"
             onClick={toggleSearch}
@@ -353,11 +359,7 @@ export function AppSidebar() {
           <SettingsDialog />
           <LogoutButton />
         </div>
-        <div className="flex items-center justify-between text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
-          <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-            <span>{VERSION}</span>
-            <UpdateAvailableLink />
-          </div>
+        <div className="flex items-center justify-end text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
           <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
             <a
               href="https://github.com/emirce/bullstudio"
@@ -402,7 +404,7 @@ function UpdateAvailableLink() {
       title={`Bullstudio ${latest.version} is available`}
       className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400 transition-colors"
     >
-      <ArrowUpCircle className="size-3.5" />
+      <ArrowUpCircle className="size-3" />
       {latest.version} available
     </a>
   );
