@@ -43,6 +43,10 @@ export function createStandaloneQueueSource(): PrivateDashboardQueueSource {
       const provider = await getQueueProvider();
       return provider.getPrefixes();
     },
+    refreshQueues: async () => {
+      const provider = await getQueueProvider();
+      provider.clearQueueCache();
+    },
     resolveQueue,
     listJobs: async (input) => {
       const provider = await getQueueProvider();

@@ -1,4 +1,8 @@
 export {
+  DEFAULT_DISCOVERY_CACHE_TTL,
+  DiscoveryCache,
+} from "./discovery-cache";
+export {
   createRedisConnection,
   isClusterEnabled,
   parseRedisUrl,

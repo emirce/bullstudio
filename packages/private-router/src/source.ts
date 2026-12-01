@@ -44,6 +44,11 @@ export interface PrivateDashboardQueueSource {
   getStatus(): Promise<QueueSourceStatus>;
   listQueues(): Promise<DashboardQueue[]>;
   listPrefixes(): Promise<string[]>;
+  /**
+   * Drop cached queue discovery so the next list rescans. Only sources that
+   * discover queues (standalone mode) implement it.
+   */
+  refreshQueues?(): Promise<void>;
   resolveQueue(input: QueueTargetInput): Promise<ResolvedQueue>;
   listJobs(input: JobListInput): Promise<Array<Job & { queueKey?: string }>>;
   listJobSummaries(

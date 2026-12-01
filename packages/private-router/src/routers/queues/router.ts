@@ -10,6 +10,11 @@ export function createQueuesRouter(source: PrivateDashboardQueueSource) {
   return t.router({
     list: authenticatedProcedure.query(() => source.listQueues()),
     prefixes: authenticatedProcedure.query(() => source.listPrefixes()),
+    // Clears a cache rather than changing queues, so read-only dashboards
+    // allow it too.
+    refresh: authenticatedProcedure.mutation(async () => {
+      await source.refreshQueues?.();
+    }),
     get: authenticatedProcedure
       .input(queueTargetSchema)
       .query(({ input }) => resolveQueueTarget(source, input)),

@@ -59,6 +59,7 @@ bullstudio
 | `PORT` | HTTP port. |
 | `REDIS_PREFIX` | Comma-separated Redis key prefixes. |
 | `REDIS_SCAN_COUNT` | Keys per Redis `SCAN` call during queue discovery (default `200`). |
+| `REDIS_DISCOVERY_CACHE_TTL` | How long the discovered queue list is cached, in milliseconds (default `30000`, `0` disables). Clear it from **Settings → Queue list → Refresh**. |
 | `BULLSTUDIO_BASE_PATH` | Serve the dashboard under a path prefix (e.g. `/queues`). |
 | `BULLSTUDIO_USERNAME` | Login username when `BULLSTUDIO_PASSWORD` is set. |
 | `BULLSTUDIO_PASSWORD` | Enables dashboard login. |
