@@ -16,7 +16,14 @@ import {
 import { cn } from "@bullstudio/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Database, LayoutDashboard, LogOut, Search, X } from "lucide-react";
+import {
+  ArrowUpCircle,
+  Database,
+  LayoutDashboard,
+  LogOut,
+  Search,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { JobDistributionPie } from "@/components/overview/JobDistributionPie";
 import { usePolling } from "@/components/PollingProvider";
@@ -24,6 +31,7 @@ import { useQueueSearch } from "@/components/QueueSearchProvider";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { VERSION } from "@/const";
 import { useTRPC } from "@/integrations/trpc/react";
+import { getLatestRelease, isNewerVersion } from "@/lib/latest-release";
 import { queueRouteParam } from "@/lib/queue-key";
 import { queueMatchesQuery } from "@/lib/queue-search";
 import { getQueueSourceViewModel } from "@/lib/queue-source-status";
@@ -346,9 +354,10 @@ export function AppSidebar() {
           <LogoutButton />
         </div>
         <div className="flex items-center justify-between text-xs text-sidebar-foreground/55 group-data-[collapsible=icon]:justify-center">
-          <span className="group-data-[collapsible=icon]:hidden">
-            {VERSION}
-          </span>
+          <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
+            <span>{VERSION}</span>
+            <UpdateAvailableLink />
+          </div>
           <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
             <a
               href="https://github.com/emirce/bullstudio"
@@ -370,6 +379,32 @@ export function AppSidebar() {
         </div>
       </SidebarFooter>
     </Sidebar>
+  );
+}
+
+function UpdateAvailableLink() {
+  const { data: latest } = useQuery({
+    queryKey: ["github", "latest-release"],
+    queryFn: () => getLatestRelease(),
+    // getLatestRelease caches in localStorage; fetch once per page load.
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+
+  if (!latest || !isNewerVersion(latest.version, VERSION)) {
+    return null;
+  }
+
+  return (
+    <a
+      href={latest.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Bullstudio ${latest.version} is available`}
+      className="flex items-center gap-1 text-emerald-500 hover:text-emerald-400 transition-colors"
+    >
+      <ArrowUpCircle className="size-3.5" />
+      {latest.version} available
+    </a>
   );
 }
 
