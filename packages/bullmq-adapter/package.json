@@ -48,7 +48,7 @@
     "provenance": true
   },
   "peerDependencies": {
-    "bullmq": "^5.0.0"
+    "bullmq": "^5.0.0 || ^6.0.0"
   },
   "dependencies": {
     "@bullstudio/connect-types": "workspace:*"
@@ -57,7 +57,7 @@
     "@bullstudio/adapter-utils": "workspace:*",
     "@bullstudio/typescript-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "bullmq": "^5.79.2",
+    "bullmq": "^6.7.10",
     "ioredis": "^5.11.1",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
