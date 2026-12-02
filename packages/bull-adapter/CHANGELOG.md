@@ -1,5 +1,11 @@
 # @bullstudio/bull-adapter
 
+## 2.6.0
+
+### Patch Changes
+
+- @bullstudio/connect-types@2.6.0
+
 ## 2.5.6
 
 ### Patch Changes

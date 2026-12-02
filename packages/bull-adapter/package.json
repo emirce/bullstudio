@@ -1,6 +1,6 @@
 {
   "name": "@bullstudio/bull-adapter",
-  "version": "2.5.6",
+  "version": "2.6.0",
   "description": "Bull queue adapter for Bullstudio embedded mode.",
   "type": "module",
   "license": "MIT",

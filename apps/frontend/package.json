@@ -1,6 +1,6 @@
 {
   "name": "@bullstudio/frontend",
-  "version": "0.0.15",
+  "version": "0.0.16",
   "description": "Bullstudio dashboard frontend",
   "private": true,
   "type": "module",

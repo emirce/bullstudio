@@ -1,5 +1,16 @@
 # @bullstudio/standalone
 
+## 0.0.16
+
+### Patch Changes
+
+- Updated dependencies [02510eb]
+  - @bullstudio/bullmq-adapter@2.6.0
+  - @bullstudio/bull-adapter@2.6.0
+  - @bullstudio/embedded-core@2.6.0
+  - @bullstudio/connect-types@2.6.0
+  - @bullstudio/private-router@0.0.16
+
 ## 0.0.15
 
 ### Patch Changes

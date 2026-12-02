@@ -1,5 +1,7 @@
 # @bullstudio/connect-types
 
+## 2.6.0
+
 ## 2.5.6
 
 ## 2.5.5
