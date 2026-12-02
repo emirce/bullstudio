@@ -53,7 +53,7 @@
   "dependencies": {
     "bull": "^4.16.5",
     "bullmq": "^6.7.10",
-    "ioredis": "^5.11.1",
+    "ioredis": "^6.1.0",
     "open": "^11.0.4"
   },
   "devDependencies": {

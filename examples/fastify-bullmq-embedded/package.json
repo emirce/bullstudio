@@ -14,7 +14,7 @@
     "@bullstudio/fastify": "workspace:*",
     "bullmq": "^6.7.10",
     "fastify": "^5.12.8",
-    "ioredis": "^5.11.1"
+    "ioredis": "^6.1.0"
   },
   "devDependencies": {
     "@bullstudio/typescript-config": "workspace:*",

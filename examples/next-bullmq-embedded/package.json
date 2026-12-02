@@ -14,7 +14,7 @@
     "@bullstudio/next": "workspace:*",
     "@trpc/server": "^11.31.6",
     "bullmq": "^6.7.10",
-    "ioredis": "^5.11.1",
+    "ioredis": "^6.1.0",
     "next": "^16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",

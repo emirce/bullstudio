@@ -58,7 +58,7 @@
     "@bullstudio/typescript-config": "workspace:*",
     "@types/node": "^26.6.11",
     "bull": "^4.16.5",
-    "ioredis": "^5.11.1",
+    "ioredis": "^6.1.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
