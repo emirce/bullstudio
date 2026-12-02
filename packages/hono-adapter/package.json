@@ -1,6 +1,6 @@
 {
   "name": "@bullstudio/hono",
-  "version": "2.5.6",
+  "version": "2.6.0",
   "description": "Hono framework adapter for Bullstudio embedded mode.",
   "type": "module",
   "license": "MIT",

@@ -1,5 +1,13 @@
 # @bullstudio/example-next-bullmq-embedded
 
+## 0.0.15
+
+### Patch Changes
+
+- Updated dependencies [02510eb]
+  - @bullstudio/bullmq-adapter@2.6.0
+  - @bullstudio/next@2.6.0
+
 ## 0.0.14
 
 ### Patch Changes

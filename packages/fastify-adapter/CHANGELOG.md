@@ -1,5 +1,11 @@
 # @bullstudio/fastify
 
+## 2.6.0
+
+### Patch Changes
+
+- @bullstudio/embedded-core@2.6.0
+
 ## 2.5.6
 
 ### Patch Changes

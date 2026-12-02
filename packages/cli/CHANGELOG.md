@@ -1,5 +1,13 @@
 # bullstudio
 
+## 2.6.0
+
+### Minor Changes
+
+- 02510eb: Support BullMQ v6 alongside v5. `@bullstudio/bullmq-adapter` now accepts queues from either major version (peer dependency `^5.0.0 || ^6.0.0`), and the standalone `bullstudio` CLI runs on BullMQ v6. On BullMQ v6 a paused queue's jobs are reported as waiting, so the "paused" job count stays at 0 and filtering by "paused" returns no jobs. BullMQ v6 queues must use the Redis backend.
+- 2e0387e: Cache standalone queue discovery so the queue list no longer scans the whole Redis keyspace on every load. Repeated loads within `REDIS_DISCOVERY_CACHE_TTL` (default `300000` ms, 5 minutes; `0` disables) reuse the cached list, concurrent loads share one scan, and an expired list is served while it refreshes in the background. Use **Settings → Queue list → Refresh** to rescan right away. With `REDIS_PREFIX` unset (or `*`), prefixes created after startup, or on a Redis that was empty at startup, are now discovered too, instead of only after a restart.
+- e05b977: Show an "update available" link next to the version in the sidebar when a newer Bullstudio release is published on GitHub. The browser checks the GitHub releases API at most once every 6 hours and caches the result in `localStorage`; if the check fails (offline, blocked, rate-limited) nothing is shown.
+
 ## 2.5.6
 
 ### Patch Changes
