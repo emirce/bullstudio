@@ -16,7 +16,7 @@
     "@bullstudio/nestjs": "workspace:*",
     "@nestjs/common": "^11.2.12",
     "@nestjs/core": "^11.2.12",
-    "@nestjs/platform-express": "^11.2.12",
+    "@nestjs/platform-express": "^12.6.3",
     "@nestjs/platform-fastify": "^11.2.12",
     "bullmq": "^6.7.10",
     "express": "^5.3.0",
