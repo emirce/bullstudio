@@ -12,7 +12,7 @@
   "dependencies": {
     "@bullstudio/bullmq-adapter": "workspace:*",
     "@bullstudio/fastify": "workspace:*",
-    "bullmq": "^6.7.10",
+    "bullmq": "^6.7.12",
     "fastify": "^5.12.8",
     "ioredis": "^5.11.1"
   },
