@@ -22,9 +22,9 @@
     "@bullstudio/embedded-core": "workspace:*",
     "@bullstudio/private-router": "workspace:*",
     "@hono/node-server": "^2.1.11",
-    "@trpc/server": "^11.31.6",
+    "@trpc/server": "^11.36.2",
     "bull": "^4.16.5",
-    "bullmq": "^6.7.10",
+    "bullmq": "^6.7.12",
     "hono": "^4.13.23",
     "ioredis": "^5.11.1"
   },

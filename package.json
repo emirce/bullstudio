@@ -17,7 +17,7 @@
     "check": "biome lint ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@bullstudio/typescript-config": "workspace:*",
     "@changesets/cli": "^2.31.0",
     "tsup": "^9.0.0",

@@ -14,16 +14,16 @@
   "dependencies": {
     "@posthog/react": "^1.11.3",
     "@react-router/node": "^8.5.3",
-    "fumadocs-core": "16.19.7",
-    "fumadocs-mdx": "15.6.4",
-    "fumadocs-ui": "16.19.7",
-    "isbot": "^5.2.4",
-    "lucide-react": "^1.82.0",
-    "posthog-js": "^1.455.4",
+    "fumadocs-core": "16.19.10",
+    "fumadocs-mdx": "15.6.5",
+    "fumadocs-ui": "16.19.10",
+    "isbot": "^5.2.5",
+    "lucide-react": "^1.87.0",
+    "posthog-js": "^1.457.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router": "^8.5.3",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@react-router/dev": "^8.5.3",
@@ -36,6 +36,6 @@
     "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "vite": "^8.4.0"
+    "vite": "^8.4.1"
   }
 }
