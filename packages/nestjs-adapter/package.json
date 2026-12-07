@@ -70,7 +70,7 @@
     "@bullstudio/typescript-config": "workspace:*",
     "@nestjs/common": "^11.2.12",
     "@nestjs/core": "^11.2.12",
-    "@nestjs/platform-express": "^11.2.12",
+    "@nestjs/platform-express": "^12.6.3",
     "@nestjs/platform-fastify": "^11.2.12",
     "@nestjs/testing": "^11.2.12",
     "@types/node": "^26.6.11",
