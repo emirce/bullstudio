@@ -17,11 +17,11 @@
     "check": "biome lint ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@bullstudio/typescript-config": "workspace:*",
     "@changesets/cli": "^2.31.0",
     "tsup": "^9.0.0",
-    "turbo": "^2.11.13",
+    "turbo": "^2.11.14",
     "typescript": "5.9.3"
   },
   "pnpm": {

@@ -56,8 +56,8 @@
   "devDependencies": {
     "@bullstudio/adapter-utils": "workspace:*",
     "@bullstudio/typescript-config": "workspace:*",
-    "@types/node": "^26.6.11",
-    "bullmq": "^6.7.10",
+    "@types/node": "^26.6.12",
+    "bullmq": "^6.7.13",
     "ioredis": "^5.11.1",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

@@ -15,13 +15,13 @@
   },
   "dependencies": {
     "@bullstudio/connect-types": "workspace:*",
-    "@trpc/server": "^11.31.6",
+    "@trpc/server": "^11.36.9",
     "superjson": "^2.2.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@bullstudio/typescript-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
