@@ -12,13 +12,13 @@
   "dependencies": {
     "@bullstudio/bullmq-adapter": "workspace:*",
     "@bullstudio/fastify": "workspace:*",
-    "bullmq": "^6.7.10",
+    "bullmq": "^6.7.13",
     "fastify": "^5.12.8",
     "ioredis": "^5.11.1"
   },
   "devDependencies": {
     "@bullstudio/typescript-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"

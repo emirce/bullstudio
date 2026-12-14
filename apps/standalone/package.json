@@ -22,15 +22,15 @@
     "@bullstudio/embedded-core": "workspace:*",
     "@bullstudio/private-router": "workspace:*",
     "@hono/node-server": "^2.1.11",
-    "@trpc/server": "^11.31.6",
+    "@trpc/server": "^11.36.9",
     "bull": "^4.16.5",
-    "bullmq": "^6.7.10",
+    "bullmq": "^6.7.13",
     "hono": "^4.13.23",
     "ioredis": "^5.11.1"
   },
   "devDependencies": {
     "@bullstudio/typescript-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
